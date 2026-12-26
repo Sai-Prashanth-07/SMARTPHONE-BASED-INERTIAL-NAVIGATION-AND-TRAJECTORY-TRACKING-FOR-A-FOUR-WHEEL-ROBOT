@@ -2,7 +2,7 @@
 
 A four-wheel robot that follows a path drawn on a laptop dashboard. An Android phone mounted on the robot acts as its navigation unit and camera. The phone estimates the position and heading of the robot from its motion sensors using an inertial navigation system (INS). Phone GPS is available as a separate mode for comparison.
 
-Internship project at CVRDE, Avadi.
+
 
 ## How it works
 
@@ -35,7 +35,7 @@ flowchart LR
 
 | Folder | Contents |
 |---|---|
-| `ANDROID APP CODE` | Kotlin source for the phone app: INS, GPS, sensors, camera and data export |
+| `RobotGateway` | Android Studio project for the phone app: INS, GPS, sensors, camera and data export |
 | `ESP32 CODE` | `SbotDrive.ino`, the motor control and BLE firmware |
 | `SERVER AND DASHBOARD CODE` | Python server, path tracking and web dashboard |
 
@@ -71,12 +71,9 @@ Connect the battery to VM on both drivers and to the LM2596 input. Connect ESP32
 
 ### 2. Android app
 
-The folder contains the Kotlin source files only. To build the app, use an Android Studio project with:
-
-- Package name `com.example.robotnavigation` and minimum SDK 26 (Android 8)
-- The `.kt` files from `ANDROID APP CODE`
-- The app layout `activity_main.xml` and the camera, location and network permissions in the manifest
-- CameraX 1.4.2 (`camera-core`, `camera-camera2`, `camera-lifecycle`, `camera-view`) and `play-services-location` 21.4.0
+1. Open the `RobotGateway` folder in Android Studio and wait for the Gradle sync to finish.
+2. Connect the phone with USB debugging on, select it and press **Run**. The app needs Android 8 or newer.
+3. Allow the location and camera permissions.
 
 ### 3. Server and dashboard
 
@@ -121,8 +118,3 @@ In a completed outdoor run, phone GPS reported an accuracy of ±3.02 m, which is
 - Keep at least 1.5 m clear around the path and the power switch within reach.
 - Stop if a motor hums without turning, or if a motor or driver gets hot.
 
-## Team
-
-1. Vishnu Vijay
-2. Sai Prashanth P
-3. Sudarshan Rajesh
