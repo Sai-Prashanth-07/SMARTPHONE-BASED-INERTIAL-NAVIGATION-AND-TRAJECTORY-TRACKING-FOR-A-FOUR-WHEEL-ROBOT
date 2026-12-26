@@ -1,0 +1,2 @@
+# SMARTPHONE-BASED-INERTIAL-NAVIGATION-AND-TRAJECTORY-TRACKING-FOR-A-FOUR-WHEEL-ROBOT
+This project is a four-wheel robot that follows a path drawn by the user on a laptop dashboard. An Android phone mounted on the robot acts as its navigation unit and camera. The phone uses its motion sensors to estimate the position and heading of the robot through an inertial navigation system (INS). Phone GPS is available as a separate mode .
