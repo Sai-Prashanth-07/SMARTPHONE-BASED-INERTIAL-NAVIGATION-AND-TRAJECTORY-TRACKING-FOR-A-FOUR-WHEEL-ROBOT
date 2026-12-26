@@ -1,0 +1,131 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #0b1220;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+}
+
+.panel {
+    background: #111c2e;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+canvas {
+    display: block;
+    background: #080f1b;
+    width: 100%;
+    max-width: 600px;
+    margin-top: 15px;
+}
+
+#camera {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 9 / 16;
+    object-fit: contain;
+    background: black;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    margin: 15px auto;
+}
+
+#cameraStatus {
+    color: #94a3b8;
+    font-size: 13px;
+}
+select {
+    padding: 8px;
+    background: #1e293b;
+    color: white;
+}
+
+@media (max-width: 800px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
+.path-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.path-controls button {
+    background: #1e293b;
+    color: white;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.path-controls button:hover {
+    background: #334155;
+}
+
+.path-controls button.active {
+    background: #0369a1;
+    border-color: #38bdf8;
+}
+
+#map {
+    touch-action: none;
+}
+
+#pathInfo {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.path-controls {
+    align-items: flex-start;
+}
+
+.path-controls button {
+    height: fit-content;
+}
+.dashboard{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);align-items:start;gap:14px}
+.panel{min-width:0;padding:16px}
+.panel:nth-child(2){display:grid;grid-template-columns:1.65fr 1fr;gap:10px}
+.panel:nth-child(2)>*{grid-column:1/-1;min-width:0}
+#map{grid-column:1;grid-row:4/6;margin:0}
+#coordinates{grid-column:2;grid-row:4}
+.panel:nth-child(2)>.telemetry-info{grid-column:2;grid-row:5}
+.telemetry-info,#coordinates,pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+#robotStatus{background:#080f1b;padding:12px}
+progress,#execute{width:100%;accent-color:#34d399}
+#execute,.stop,.emergency{padding:13px;border:0;border-radius:7px;color:white;font-weight:bold;background:#047857}
+.path-controls .emergency{background:#be123c}
+.path-controls .stop{background:#92400e}
+button:disabled{opacity:.45;cursor:default}
+#robotMessage,#trajectoryStatus{color:#facc15}
+#robotControls{position:sticky;top:0;background:#111c2e;padding:8px 0}
+@media(max-width:1050px){.dashboard{grid-template-columns:1fr}.panel:nth-child(2){display:block}}
+
+#accuracyPanel{grid-column:1/-1}
+#accuracyPanel label{display:flex;align-items:center;gap:8px;font-size:14px}
+#accuracyPanel input{padding:10px;background:#080f1b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;width:9rem}
+#accuracyPanel #testLabel{width:14rem}
+#testMessage{color:#facc15}
+#testLive,#testSummary{font-size:15px;line-height:1.6}
+#testTable{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#testTable th,#testTable td{padding:8px 10px;border-bottom:1px solid #334155;text-align:right}
+#testTable th:nth-child(-n+2),#testTable td:nth-child(-n+2){text-align:left}
+.ins{color:#38bdf8}.gps{color:#4ade80}.closer{font-weight:bold}
+.telemetry-info{white-space:normal}
+.telemetry-info p{margin:0 0 10px}

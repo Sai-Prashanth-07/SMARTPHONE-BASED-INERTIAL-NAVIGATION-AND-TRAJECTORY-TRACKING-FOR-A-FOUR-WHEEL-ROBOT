@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sbot Navigation</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <h1>Sbot Navigation · All Controls · R6.3</h1>
+
+    <div class="dashboard">
+
+        <!-- ====================================== -->
+        <!-- LIVE CAMERA SECTION -->
+        <!-- ====================================== -->
+
+        <section class="panel">
+
+            <h2>Live Camera</h2>
+
+            <img id="camera" alt="Robot camera">
+
+            <div class="path-controls">
+
+                <button onclick="switchCamera('off')">
+                    Rear Camera
+                </button>
+
+                <button onclick="switchCamera('on')">
+                    Front Camera
+                </button>
+
+                <button onclick="rotateCamera()">
+                    Rotate 180°
+                </button>
+
+                <button onclick="startCamera()">
+                    Reconnect Camera
+                </button>
+
+            </div>
+
+            <button onclick="chooseCameraIP()">Set phone IP</button>
+            <p id="cameraStatus">
+                Waiting for phone discovery...
+            </p>
+
+            <p id="cameraAddress">
+                Camera IP: Not discovered
+            </p>
+
+        </section>
+
+
+        <!-- ====================================== -->
+        <!-- LOCAL NAVIGATION MAP -->
+        <!-- ====================================== -->
+
+        <section class="panel">
+
+            <h2>Local Navigation Map</h2>
+
+            <label for="mapSize">
+                Map size:
+            </label>
+
+            <select id="mapSize">
+
+                <option value="5" selected>
+                    5 × 5 m
+                </option>
+
+                <option value="10">
+                    10 × 10 m
+                </option>
+
+                <option value="20">
+                    20 × 20 m
+                </option>
+
+                <option value="50">
+                    50 × 50 m
+                </option>
+
+                <option value="100">
+                    100 × 100 m
+                </option>
+
+            </select>
+
+
+            <!-- Metric grid -->
+
+            <canvas id="map"
+                    width="600"
+                    height="600">
+            </canvas>
+
+            <p id="coordinates"></p>
+
+
+            <!-- Telemetry information -->
+
+            <div class="telemetry-info">
+
+                <p id="connectionStatus">
+                    Disconnected
+                </p>
+
+                <p id="geoOrigin">
+                    Origin not established
+                </p>
+
+                <p id="geoPosition">
+                    Awaiting localization
+                </p>
+
+                <p id="travelledDistance">
+                    Distance: 0.00 m
+                </p>
+
+                <p id="trackGap"></p>
+                <p id="localizationMotion"></p>
+                <p id="packetCount">
+                    Packets: 0
+                </p>
+
+                <button id="clearTrail">
+                    Clear Trail
+                </button>
+
+            </div>
+
+
+            <div class="path-controls"><button id="line">1.2 m Straight</button><button id="rightL">Right L (1.2 + 1.2 m)</button><button id="leftL">Left L (1.2 + 1.2 m)</button></div>
+
+            <div class="path-controls">
+
+                <button id="drawPath">
+                    Draw Path
+                </button>
+
+                <button id="processPath">
+                    Process Path
+                </button>
+
+                <button id="clearPath">
+                    Clear Path
+                </button>
+
+                <button id="prepareTrajectory">
+                     Prepare Trajectory
+                </button>
+
+                <button id="downloadTrajectory">
+                    Download Trajectory
+                </button>
+
+                <button id="sendTrajectory">
+    Send Trajectory
+</button>
+
+            </div>
+
+
+            <!-- Trajectory measurements -->
+
+            <p id="pathInfo">
+                No path drawn
+            </p>
+
+            
+            <p id="trajectoryStatus">
+    No trajectory prepared
+</p>
+
+<pre id="trajectoryPreview"
+     style="max-height:300px;
+            overflow:auto;
+            background:#080f1b;
+            padding:15px;
+            font-size:12px;">
+</pre>
+
+        </section>
+
+        <section class="panel">
+          <h2>Robot control</h2>
+<p id="sourceInfo"></p><p id="frame"></p><p id="mode">Connecting to server…</p>
+<div id="robotControls" class="path-controls">
+<button data-op="stop" class="stop">Stop · Space</button>
+<button data-op="resume" disabled>Resume</button>
+<button data-op="cancel" disabled>End run</button>
+<button data-op="emergency" class="emergency">Emergency stop</button>
+</div>
+<p id="robotMessage" role="alert"></p>
+<progress id="progress" max="100" value="0"></progress>
+<pre id="robotStatus"></pre>
+<h3>1 · Verify path</h3>
+<div class="path-controls">
+<button data-run="sim">Offline dry run</button>
+<button data-run="shadow">Phone dry run</button></div>
+<h3>2 · Test BLE</h3>
+<div class="path-controls"><button data-op="connect">Connect ESP32</button><button data-op="disconnect">Disconnect</button></div>
+<p>Bench only · wheels raised. Stop immediately if a motor hums without rotating.</p>
+<div class="path-controls"><button data-run="left">Left 0.6 s</button><button data-run="straight">Forward 1 s</button><button data-run="backward">Reverse 5 s</button><button data-run="right">Right 0.6 s</button></div>
+<h3>3 · Follow path</h3>
+<p>Face along the first leg. The phone must be upright with its rear camera facing forward.</p>
+<button id="execute" data-run="live">Execute trajectory</button>
+<p>Blue is INS, green is phone GPS, orange is the planned path. Offline mode uses simulated motion.</p>
+</section>
+
+<section class="panel" id="accuracyPanel">
+<h2>INS against phone GPS</h2>
+<p>Both are measured on the same phone at the same time. Mark the start point, press Start, move the phone or robot, stop, and measure the straight line from start to end with a tape.</p>
+<div class="path-controls">
+<button id="testStart">Start test</button>
+<label>Taped distance (m) <input id="testTrue" type="number" min="0" max="5000" step="0.01" inputmode="decimal"></label>
+<label>Label <input id="testLabel" type="text" maxlength="60" placeholder="e.g. indoor straight"></label>
+<button id="testFinish" disabled>Finish test</button>
+<button id="testCancel" disabled>Cancel</button>
+</div>
+<p id="testMessage" role="alert"></p>
+<p id="testLive"></p>
+<table id="testTable"></table>
+<p id="testSummary"></p>
+</section>
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- NAVIGATION SCRIPTS -->
+    <!-- ====================================== -->
+
+    <script src="georeference.js"></script>
+
+    <script src="map.js"></script>
+
+    <script src="path.js"></script>
+
+    
+
+
+    <!-- ====================================== -->
+    <!-- AUTOMATIC CAMERA DISCOVERY -->
+    <!-- ====================================== -->
+
+    <script>
+
+        let CAMERA_URL = null;
+
+        let rotation = 0;
+
+        let cameraRetryTimer = null;
+
+        const camera =
+            document.getElementById("camera");
+
+        const cameraStatus =
+            document.getElementById("cameraStatus");
+
+        const cameraAddress =
+            document.getElementById("cameraAddress");
+
+
+        // =============================================
+        // DISCOVER CAMERA IP FROM TELEMETRY
+        // =============================================
+
+        let cameraOverride = "";
+        function chooseCameraIP() {
+            const value = prompt("Phone Wi-Fi IPv4 address (blank for automatic discovery)", cameraOverride);
+            if (value === null) return;
+            const ip = value.trim();
+            if (ip && !validPhoneIP(ip)) { alert("Enter the phone IPv4 address without a port."); return; }
+            cameraOverride = ip;
+            if (ip) updateCameraHost(ip);
+            else {
+                CAMERA_URL = null;
+                camera.removeAttribute("src");
+                cameraAddress.textContent = "Camera IP: waiting for telemetry";
+                startCamera();
+            }
+        }
+        function validPhoneIP(ip) {
+            return typeof ip === "string" && ip.split(".").length === 4 &&
+                ip.split(".").every(n => /^(0|[1-9][0-9]{0,2})$/.test(n) && Number(n) <= 255);
+        }
+        function updateCameraHost(ip) {
+            if (!validPhoneIP(ip) || (cameraOverride && ip !== cameraOverride)) return;
+
+            if (typeof ip !== "string") return;
+
+            const parts = ip.split(".");
+
+            const validIP =
+
+                parts.length === 4 &&
+
+                parts.every(part =>
+
+                    /^\d{1,3}$/.test(part) &&
+
+                    Number(part) <= 255
+                );
+
+            if (!validIP) return;
+
+            const newURL = `http://${ip}:8080`;
+
+            // Only reconnect when IP changes
+
+            if (CAMERA_URL !== newURL) {
+
+                CAMERA_URL = newURL;
+
+                cameraAddress.textContent =
+                    `Camera IP: ${ip}:8080`;
+
+                console.log(
+
+                    "Camera discovered:",
+
+                    CAMERA_URL
+                );
+
+                startCamera();
+            }
+        }
+
+
+        // =============================================
+        // START CAMERA STREAM
+        // =============================================
+
+        function startCamera() {
+
+            clearTimeout(cameraRetryTimer);
+
+            cameraRetryTimer = null;
+
+            if (!CAMERA_URL) {
+
+                cameraStatus.textContent =
+
+                    "Waiting for phone discovery...";
+
+                return;
+            }
+
+            cameraStatus.textContent =
+
+                "Connecting to camera...";
+
+            camera.src =
+
+                CAMERA_URL +
+
+                "/video?t=" +
+
+                Date.now();
+        }
+
+
+        // =============================================
+        // STREAM CONNECTION STATUS
+        // =============================================
+
+        camera.onload = function () {
+
+            clearTimeout(cameraRetryTimer);
+
+            cameraRetryTimer = null;
+
+            cameraStatus.textContent =
+
+                "Camera connected";
+        };
+
+
+        // =============================================
+        // AUTOMATIC CAMERA RECONNECTION
+        // =============================================
+
+        camera.onerror = function () {
+
+            cameraStatus.textContent =
+
+                "Camera unavailable";
+
+            clearTimeout(cameraRetryTimer);
+
+            if (CAMERA_URL) {
+
+                cameraStatus.textContent =
+
+                    "Camera unavailable — retrying...";
+
+                cameraRetryTimer = setTimeout(
+
+                    startCamera,
+
+                    2500
+                );
+            }
+        };
+
+
+        // =============================================
+        // FRONT / REAR CAMERA SWITCHING
+        // =============================================
+
+        async function switchCamera(mode) {
+
+            if (!CAMERA_URL) {
+
+                cameraStatus.textContent =
+
+                    "Phone not discovered";
+
+                return;
+            }
+
+            clearTimeout(cameraRetryTimer);
+
+            cameraStatus.textContent =
+
+                "Switching camera...";
+
+            try {
+
+                await fetch(
+
+                    CAMERA_URL +
+
+                    "/settings/ffc?set=" +
+
+                    mode,
+
+                    {
+                        mode: "no-cors",
+
+                        cache: "no-store"
+                    }
+                );
+
+                // Android handles image orientation
+
+                rotation = 0;
+
+                camera.style.transform =
+
+                    `rotate(${rotation}deg)`;
+
+                // Reload after the switch request
+
+                setTimeout(startCamera, 1000);
+
+            } catch (error) {
+
+                console.error(
+
+                    "Camera switching error:",
+
+                    error
+                );
+
+                cameraStatus.textContent =
+
+                    "Camera switching failed";
+
+                cameraRetryTimer = setTimeout(
+
+                    startCamera,
+
+                    2500
+                );
+            }
+        }
+
+
+        // =============================================
+        // MANUAL IMAGE ROTATION
+        // =============================================
+
+        function rotateCamera() {
+
+            rotation = (rotation + 180) % 360;
+
+            camera.style.transform =
+
+                `rotate(${rotation}deg)`;
+        }
+
+
+        // Initially wait for the phone's IP address
+
+        startCamera();
+
+    </script>
+
+
+    <!-- Load telemetry after camera initialization -->
+
+    <script src="telemetry.js"></script>
+    <script src="trajectory_plan.js"></script>
+
+<script src="accuracy.js"></script>
+<script src="robot_control.js"></script>
+</body>
+
+</html>
